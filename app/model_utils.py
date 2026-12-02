@@ -23,7 +23,7 @@ def compute_probs(input_image, input_text):
     return probs
 
 
-def predict_class(input_image, topk=(1, 5)):
+def predict_class(input_image, topk=5):
     model, preprocess = get_model_and_preprocess()
     image = preprocess(input_image).unsqueeze(0).to(get_device())
 
@@ -34,11 +34,12 @@ def predict_class(input_image, topk=(1, 5)):
         image_features = model.encode_image(image)
         image_features /= image_features.norm(dim=-1, keepdim=True)
         logits = 100.0 * image_features.float() @ zeroshot_weights.float()
+        probs = logits.softmax(dim=-1)
 
-        pred = logits.topk(max(topk), 1, True, True)[1].t()
-        if len(pred) == 1:
-            predicted_class = [imagenet_classes[pred]]
-        else:
-            predicted_class = [imagenet_classes[i] for i in pred]
+        top_probs, top_indices = probs.topk(topk, dim=-1)
+        predictions = [
+            (imagenet_classes[i], p.item())
+            for i, p in zip(top_indices[0].tolist(), top_probs[0].tolist())
+        ]
 
-    return predicted_class
+    return predictions
