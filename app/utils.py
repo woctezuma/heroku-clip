@@ -2,6 +2,7 @@ import json
 import torch
 import clip
 import numpy as np
+import streamlit as st
 
 
 def get_device():
@@ -10,6 +11,7 @@ def get_device():
     return device
 
 
+@st.cache_resource
 def get_model_and_preprocess():
     model, preprocess = clip.load("ViT-B/32", device=get_device())
 
@@ -30,6 +32,7 @@ def get_zeroshot_weights_filename():
     return "data/zeroshot_weights.npy"
 
 
+@st.cache_resource
 def load_zeroshot_weights():
     zeroshot_weights_for_cpu = np.load(get_zeroshot_weights_filename())
     zeroshot_weights_for_gpu = torch.from_numpy(zeroshot_weights_for_cpu).to(
