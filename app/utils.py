@@ -1,8 +1,10 @@
 import json
 import torch
-import clip
+import open_clip
 import numpy as np
 import streamlit as st
+
+CLIP_MODEL_NAME = "ViT-B-32-quickgelu"
 
 
 def get_device():
@@ -13,7 +15,10 @@ def get_device():
 
 @st.cache_resource
 def get_model_and_preprocess():
-    model, preprocess = clip.load("ViT-B/32", device=get_device())
+    model, _, preprocess = open_clip.create_model_and_transforms(
+        CLIP_MODEL_NAME, pretrained="openai", device=get_device()
+    )
+    model.eval()
 
     return model, preprocess
 
