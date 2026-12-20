@@ -1,9 +1,10 @@
 # Reference: https://colab.research.google.com/github/openai/clip/blob/master/notebooks/Prompt_Engineering_for_ImageNet.ipynb
 
 import torch
-import clip
+import open_clip
 from tqdm import tqdm
 from utils import (
+    CLIP_MODEL_NAME,
     get_device,
     get_model_and_preprocess,
     load_imagenet_classes,
@@ -15,6 +16,7 @@ from imagenet_templates import load_imagenet_templates
 
 def zeroshot_classifier(classnames, templates):
     model, preprocess = get_model_and_preprocess()
+    tokenizer = open_clip.get_tokenizer(CLIP_MODEL_NAME)
 
     with torch.no_grad():
         zeroshot_weights = []
@@ -22,7 +24,7 @@ def zeroshot_classifier(classnames, templates):
             texts = [
                 template.format(classname) for template in templates
             ]  # format with class
-            texts = clip.tokenize(texts).to(get_device())  # tokenize
+            texts = tokenizer(texts).to(get_device())  # tokenize
             class_embeddings = model.encode_text(texts)  # embed with text encoder
             class_embeddings /= class_embeddings.norm(dim=-1, keepdim=True)
             class_embedding = class_embeddings.mean(dim=0)

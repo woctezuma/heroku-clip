@@ -8,9 +8,9 @@ from PIL import Image as pil_image
 
 def get_interpolation_methods():
     interpolation_methods = {
-        "nearest": pil_image.NEAREST,
-        "bilinear": pil_image.BILINEAR,
-        "bicubic": pil_image.BICUBIC,
+        "nearest": pil_image.Resampling.NEAREST,
+        "bilinear": pil_image.Resampling.BILINEAR,
+        "bicubic": pil_image.Resampling.BICUBIC,
     }
 
     return interpolation_methods
